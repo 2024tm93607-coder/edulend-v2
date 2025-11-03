@@ -1,0 +1,42 @@
+/* Makes the cards lift up slightly on hover */
+.equipment-card {
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+  }
+  
+  .equipment-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1) !important;
+  }
+  
+  /* Custom badge styles for better color coding */
+  .badge {
+    font-size: 0.8rem;
+    padding: 0.5em 0.75em;
+  }
+  
+  .badge-available {
+    color: #198754;
+    background-color: #d1e7dd;
+  }
+  
+  .badge-in-use {
+    color: #0d6efd;
+    background-color: #cfe2ff;
+  }
+  
+  .badge-maintenance {
+    color: #6c757d;
+    background-color: #e2e3e5;
+  }
+  
+  .badge-unavailable {
+    color: #dc3545;
+    background-color: #f8d7da;
+  }
+  
+  .badge-damaged {
+    color: #fd7e14;
+    background-color: #fff3cd;
+  }
+  
+  
