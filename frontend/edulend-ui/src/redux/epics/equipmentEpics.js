@@ -1,6 +1,7 @@
 import { ofType, combineEpics } from 'redux-observable';
 import { from, of } from 'rxjs';
 import { mergeMap, map, catchError } from 'rxjs/operators';
+import { sessionStore } from '../../common/connector/storage';
 import { 
   CREATE_EQUIPMENT, 
   GET_EQUIPMENTS,
@@ -19,13 +20,22 @@ import {
 } from '../actions/equipmentActions';
 import { httpRequest } from '../../common/connector/http';
 
+const getAuthApi = () => {
+  const api = httpRequest();
+  const token = sessionStore.get('authToken'); 
+  if (token) {
+    api.defaults.headers['Authorization'] = `Bearer ${token}`;
+  }
+  return api;
+};
+
 // Epic for Creating Equipment
 const createEquipmentEpic = (action$) =>
   action$.pipe(
     ofType(CREATE_EQUIPMENT),
     mergeMap((action) => {
       // === REAL API CALL ===
-      const api = httpRequest();
+      const api = getAuthApi();
       return from(api.post('/api/equipment', action.payload)).pipe(
         map((response) => createEquipmentSuccess(response.data)),
         catchError((error) =>
@@ -41,7 +51,7 @@ const getEquipmentsEpic = (action$) =>
     ofType(GET_EQUIPMENTS),
     mergeMap((action) => {
       // === REAL API CALL ===
-      const api = httpRequest();
+      const api = getAuthApi();
       return from(api.get('/api/equipment')).pipe(
         map((response) => getEquipmentsSuccess(response.data)),
         catchError((error) =>
@@ -58,7 +68,7 @@ const updateEquipmentEpic = (action$) =>
     mergeMap((action) => {
       // === REAL API CALL ===
       const { id, data } = action.payload;
-      const api = httpRequest();
+      const api = getAuthApi();
       return from(api.put(`/api/equipment/${id}`, data)).pipe(
         map((response) => updateEquipmentSuccess(response.data)),
         catchError((error) =>
@@ -75,7 +85,7 @@ const deleteEquipmentEpic = (action$) =>
     mergeMap((action) => {
       // === REAL API CALL ===
       const id = action.payload; 
-      const api = httpRequest();
+      const api = getAuthApi();
       return from(api.delete(`/api/equipment/${id}`)).pipe(
         map(() => deleteEquipmentSuccess(id)), // On success, just pass the ID
         catchError((error) =>

@@ -1,49 +1,80 @@
-const User = require('../models/User');
-const { hashPassword, comparePassword } = require('../utils/passwordHelper');
-const { signToken } = require('../utils/jwtHelper');
-const { StatusCodes } = require('http-status-codes'); // <-- use npm package
+import bcrypt from 'bcryptjs';
+import { StatusCodes } from 'http-status-codes';
+import User from '../models/User.js';
+import { generateToken } from '../utils/jwtUtils.js';
 
-// Register
-const register = async (req, res, next) => {
+export const registerUser = async (req, res) => {
   try {
     const { name, email, password, role } = req.body;
 
-    const hashed = await hashPassword(password);
-    const user = await User.create({ name, email, password: hashed, role });
+    // Check for existing user
+    if (await User.findOne({ email })) {
+      return res.status(StatusCodes.CONFLICT).json({
+        success: false,
+        message: 'User already exists',
+      });
+    }
 
+    // Hash password and create new user
+    const hashedPassword = await bcrypt.hash(password, 10);
+    const user = await User.create({
+      name,
+      email,
+      password: hashedPassword,
+      role: role || process.env.DEFAULT_USER_ROLE,
+    });
+
+    // ✅ No token generated or returned
     res.status(StatusCodes.CREATED).json({
-      id: user._id,
-      name: user.name,
-      email: user.email,
-      role: user.role
+      success: true,
+      message: 'Registration successful',
+      data: {
+        user: {
+          id: user._id,
+          name: user.name,
+          email: user.email,
+          role: user.role,
+        },
+      },
     });
   } catch (err) {
-    next(err);
+    res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+      success: false,
+      message: err.message,
+    });
   }
 };
 
-// Login
-const login = async (req, res, next) => {
+
+export const loginUser = async (req, res) => {
   try {
     const { email, password } = req.body;
     const user = await User.findOne({ email });
 
     if (!user)
       return res
-        .status(StatusCodes.BAD_REQUEST)
-        .json({ message: 'Invalid credentials' });
+        .status(StatusCodes.UNAUTHORIZED)
+        .json({ success: false, message: 'Invalid credentials' });
 
-    const isMatch = await comparePassword(password, user.password);
+    const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch)
       return res
-        .status(StatusCodes.BAD_REQUEST)
-        .json({ message: 'Invalid credentials' });
+        .status(StatusCodes.UNAUTHORIZED)
+        .json({ success: false, message: 'Invalid credentials' });
 
-    const token = signToken({ id: user._id, role: user.role });
-    res.status(StatusCodes.OK).json({ token });
+    const token = generateToken({ id: user._id, role: user.role });
+
+    res.status(StatusCodes.OK).json({
+      success: true,
+      message: 'Login successful',
+      data: {
+        token
+      },
+    });
   } catch (err) {
-    next(err);
+    res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+      success: false,
+      message: err.message,
+    });
   }
 };
-
-module.exports = { login, register };

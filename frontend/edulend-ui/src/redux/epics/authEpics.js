@@ -1,7 +1,7 @@
 // src/store/epics/authEpics.js
 import { ofType, combineEpics } from 'redux-observable';
 import { from, of } from 'rxjs';
-import { mergeMap, map, catchError } from 'rxjs/operators';
+import { mergeMap, map, catchError, tap } from 'rxjs/operators';
 import {
   REGISTER_USER,
   LOGIN_USER,
@@ -13,6 +13,7 @@ import {
   loginFailure,
 } from '../actions/authActions';
 import { AuthAPI } from '../../common/authApi';
+import { sessionStore } from '../../common/connector/storage';
 
 // ✅ Register Epic
 const registerEpic = (action$) =>
@@ -32,6 +33,11 @@ const loginEpic = (action$) =>
     ofType(LOGIN_USER),
     mergeMap((action) =>
       from(AuthAPI.login(action.payload)).pipe(
+        tap((response) => {
+          if (response?.token) {
+            sessionStore.set('authToken', response.token);
+          }
+        }),
         map((response) => loginSuccess(response)),
         catchError((error) => of(loginFailure(error)))
       )
