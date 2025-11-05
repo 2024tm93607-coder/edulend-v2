@@ -28,7 +28,7 @@ const Sidebar = () => {
         <ul className="nav flex-column">
           <li className="nav-item-header">Equipment</li>
           <li className="nav-item">
-            <NavLink className="nav-link" to="/equipment" onClick={toggleSidebar}>
+            <NavLink className="nav-link" to="/equipments" onClick={toggleSidebar}>
               <i className="bi bi-grid-fill me-2"></i>
               Dashboard
             </NavLink>

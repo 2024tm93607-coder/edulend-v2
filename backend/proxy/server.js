@@ -10,7 +10,22 @@ const config = require('./config/config');
 const app = express();
 
 // Middleware
-app.use(cors());
+// --- CORS Configuration ---
+// Define specific options for CORS
+const corsOptions = {
+  // 1. Tell the backend to ONLY trust your frontend's origin
+  origin: 'http://localhost:3000', 
+  // 2. Tell the backend to allow requests with credentials (our token)
+  credentials: true, 
+  optionsSuccessStatus: 200 // for legacy browser support
+};
+
+// Middleware
+//app.use(cors(corsOptions)); // <-- Pass the options to cors
+app.use(cors({
+    origin: "https://localhost:3000", //frontend origin
+    credentials: true,                
+  }));
 app.use(express.json());
 app.use(morgan('dev'));
 

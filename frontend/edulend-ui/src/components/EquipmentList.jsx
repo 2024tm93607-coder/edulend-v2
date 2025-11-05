@@ -1,8 +1,8 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { getEquipments } from '../redux/actions/equipmentActions';
+import { getEquipments, deleteEquipment } from '../redux/actions/equipmentActions';
 import { Link } from 'react-router-dom'; // <-- Make sure Link is imported
-import './EquipmentList.css'; // Import component-specific styles
+import '../styles/EquipmentList.css'; // Import component-specific styles
 
 // Helper function to get status badge styles
 const getStatusBadge = (availability) => {
@@ -25,7 +25,12 @@ const getStatusBadge = (availability) => {
 const EquipmentList = () => {
   const dispatch = useDispatch();
   const { items: allItems, loading, error } = useSelector((state) => state.equipment);
-
+  const handleDelete = (id, name) => {
+    // Add a confirmation dialog
+    if (window.confirm(`Are you sure you want to delete "${name}"?`)) {
+      dispatch(deleteEquipment(id));
+    }
+  };
   // State for filters
   const [searchTerm, setSearchTerm] = useState('');
   const [filterCategory, setFilterCategory] = useState('');
@@ -176,13 +181,23 @@ const EquipmentList = () => {
                         item.availability.slice(1).replace('_', ' ')}
                     </span>
                     {/* Placeholder for future buttons */}
+                    {/* Action Buttons */}
                     <div>
-                      <button className="btn btn-sm btn-outline-secondary me-1" title="Edit">
+                      <Link 
+                        to={`/equipment/edit/${item._id}`} 
+                        className="btn btn-sm btn-outline-secondary me-1" 
+                        title="Edit"
+                      >
                         <i className="bi bi-pencil"></i>
-                      </button>
-                      <button className="btn btn-sm btn-outline-danger" title="Delete">
-                        <i className="bi bi-trash"></i>
-                      </button>
+                      </Link>
+                      <button 
+                    className="btn btn-sm btn-outline-danger" 
+                    title="Delete"
+                    onClick={() => handleDelete(item._id, item.name)}
+                    disabled={loading} // Disable button while any loading is happening
+                  >
+                    <i className="bi bi-trash"></i>
+                  </button>
                     </div>
                   </div>
                 </div>
